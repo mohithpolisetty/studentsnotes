@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="A premium, state-of-the-art Student Notes Manager. Organize, filter, search, and store your notes locally with a sleek dark-themed workspace dashboard.">
+    <title>Scribe | Premium Student Notes Manager</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+    <div class="app-container">
+
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar">
+            <div class="logo-container">
+                <div class="logo-icon">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="feather feather-edit-3" style="width: 20px; height: 20px;"><path d="M12 20h9"></path><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path></svg>
+                </div>
+                <div class="logo-text">Scribe</div>
+            </div>
+
+            <ul class="nav-menu">
+                <li class="nav-item active" id="menuAllNotes">
+                    <button onclick="setView('all')">
+                        <svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line><polyline points="10 9 9 9 8 9"></polyline></svg>
+                        <span>All Notes</span>
+                        <span class="badge" id="badgeAllCount">0</span>
+                    </button>
+                </li>
+                <li class="nav-item" id="menuFavNotes">
+                    <button onclick="toggleDrawer(true)">
+                        <svg viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>
+                        <span>Favorites</span>
+                        <span class="badge" id="badgeFavCount" style="background-color: var(--fav); color: var(--bg-base);">0</span>
+                    </button>
+                </li>
+            </ul>
+
+            <!-- Tags Filter Section -->
+            <div class="sidebar-section">
+                <span class="sidebar-section-title">Categories</span>
+                <ul class="tag-list">
+                    <li class="tag-item active" id="tagFilterAll">
+                        <button onclick="filterByTag('All')">
+                            <span class="tag-color all"></span>
+                            <span>All Categories</span>
+                        </button>
+                    </li>
+                    <li class="tag-item" id="tagFilterWork">
+                        <button onclick="filterByTag('Work')">
+                            <span class="tag-color work"></span>
+                            <span>Work</span>
+                        </button>
+                    </li>
+                    <li class="tag-item" id="tagFilterPersonal">
+                        <button onclick="filterByTag('Personal')">
+                            <span class="tag-color personal"></span>
+                            <span>Personal</span>
+                        </button>
+                    </li>
+                    <li class="tag-item" id="tagFilterStudy">
+                        <button onclick="filterByTag('Study')">
+                            <span class="tag-color study"></span>
+                            <span>Study</span>
+                        </button>
+                    </li>
+                    <li class="tag-item" id="tagFilterIdeas">
+                        <button onclick="filterByTag('Ideas')">
+                            <span class="tag-color ideas"></span>
+                            <span>Ideas</span>
+                        </button>
+                    </li>
+                </ul>
+            </div>
+
+            <!-- Stats Widget -->
+            <div class="stats-widget">
+                <div class="stats-header">WORKSPACE STATS</div>
+                <div class="stats-grid">
+                    <div class="stat-box">
+                        <span class="stat-value" id="statTotal">0</span>
+                        <span class="stat-label">Total Notes</span>
+                    </div>
+                    <div class="stat-box">
+                        <span class="stat-value" id="statFavs" style="color: var(--fav);">0</span>
+                        <span class="stat-label">Favorites</span>
+                    </div>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            
+            <!-- Dashboard Header Bar -->
+            <header class="dashboard-header">
+                <div class="search-bar">
+                    <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+                    <input type="text" id="searchInput" placeholder="Search notes..." oninput="handleSearch()">
+                </div>
+
+                <div class="header-actions">
+                    <!-- Theme Toggle -->
+                    <button class="icon-btn" id="themeToggleBtn" onclick="toggleTheme()" aria-label="Toggle light and dark mode">
+                        <svg viewBox="0 0 24 24" id="themeSunIcon" style="display: none;"><circle cx="12" cy="12" r="5"></circle><line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line><line x1="1" y1="12" x2="3" y2="12"></line><line x1="21" y1="12" x2="23" y2="12"></line><line x1="4.22" y1="19.22" x2="5.64" y2="17.78"></line><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line></svg>
+                        <svg viewBox="0 0 24 24" id="themeMoonIcon"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>
+                    </button>
+
+                    <!-- Drawer Toggle Button -->
+                    <button class="icon-btn" onclick="toggleDrawer(true)" aria-label="Open favorite notes list">
+                        <svg viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>
+                        <span class="badge-dot" id="favBadgeDot" style="display: none;"></span>
+                    </button>
+
+                    <!-- New Note Button -->
+                    <button class="primary-btn" onclick="toggleCreator(true)">
+                        <svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+                        <span>Create Note</span>
+                    </button>
+                </div>
+            </header>
+
+            <!-- Collapsible Creator Form Section -->
+            <section class="creator-section" id="creatorSection">
+                <div class="creator-header">
+                    <h2 class="creator-title">Draft a New Note</h2>
+                    <button class="drawer-close" onclick="toggleCreator(false)" style="width: 28px; height: 28px;">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+                    </button>
+                </div>
+                <div class="creator-form">
+                    <textarea id="noteInput" placeholder="Write down your thoughts, study points, tasks, or list items here..."></textarea>
+                    
+                    <div class="creator-options">
+                        <div>
+                            <label class="selector-label" for="tagSelect">Category: </label>
+                            <select id="tagSelect" class="tag-select">
+                                <option value="Work">💼 Work</option>
+                                <option value="Personal">🏠 Personal</option>
+                                <option value="Study">📚 Study</option>
+                                <option value="Ideas">💡 Ideas</option>
+                            </select>
+                        </div>
+                        <div class="form-actions">
+                            <button class="secondary-btn" onclick="toggleCreator(false)">Cancel</button>
+                            <button class="primary-btn" onclick="addNote()">
+                                <span>Save Note</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Notes Main Grid Area -->
+            <section class="notes-container" id="notesList"></section>
+
+        </main>
+
+    </div>
+
+    <!-- Sliding Sidebar/Favorites Drawer -->
+    <div class="drawer-backdrop" id="drawerBackdrop" onclick="toggleDrawer(false)"></div>
+    <div class="drawer" id="favoritesDrawer">
+        <div class="drawer-header">
+            <h2 class="drawer-title">
+                <svg viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>
+                Favorite Notes
+            </h2>
+            <button class="drawer-close" onclick="toggleDrawer(false)">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+            </button>
+        </div>
+        <div class="drawer-content" id="favouriteSection"></div>
+    </div>
+
+    <!-- Toast Notifications Container -->
+    <div class="toast-container" id="toastContainer"></div>
+
+    <script src="script.js"></script>
+
+</body>
+
+</html>
